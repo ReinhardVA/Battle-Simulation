@@ -6,8 +6,9 @@
 
 class SimulationLayer : public Core::Layer{
 private:
-	std::vector<Unit> redTeamUnits;
-	std::vector<Unit> blueTeamUnits;
+	std::vector<std::unique_ptr<Unit>> allUnits;
+	std::vector<Unit*> redTeamUnits;
+	std::vector<Unit*> blueTeamUnits;
 	float screenWidth;
 	float screenHeight;
 
@@ -16,5 +17,5 @@ public:
 	virtual ~SimulationLayer();
 	void OnUpdate(float deltaTime) override;
 	void OnRender() override;
-	void CreateUnits();
+	void InitializeUnits();
 };

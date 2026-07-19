@@ -28,8 +28,11 @@ namespace Core {
 			return Vector2<T>(left.x / scalar, left.y / scalar);
 		}
 
-		T Length() const {
+		T LengthSquarred() const {
 			return x * x + y * y;
+		}
+		T Length() const {
+			return std::sqrt(LengthSquarred());
 		}
 		Vector2 Normalized() const {
 			T len = Length();

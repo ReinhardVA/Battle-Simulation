@@ -8,11 +8,20 @@ SimulationLayer::SimulationLayer()
 	Core::Vector2<uint32_t> screenSize = Core::Application::Get().GetWindow()->GetFrameBufferSize();
 	screenWidth = static_cast<float>(screenSize.getX());
 	screenHeight = static_cast<float>(screenSize.getY());
-
-	for (int i = 0; i < 5; ++i) {
-		redTeamUnits.emplace_back(Core::Vector2<float>(100.0f + i * 30.0f, 100.0f), Core::Vector2<float>(0.0f, 0.0f), 100, 1, 1, 10);
-		blueTeamUnits.emplace_back(Core::Vector2<float>(400.0f + i * 30.0f, 400.0f), Core::Vector2<float>(0.0f, 0.0f), 100, 2, 1, 10);
+	for (int i = 0; i < 10; ++i) {
+		int team = (i < 5) ? 1 : 2; 
+		if (team == 1) {
+			auto red = std::make_unique<Unit>(Core::Vector2<float>(0.0f, 0.0f), Core::Vector2<float>(10.0f, 10.0f), 100, team, 1, 10);
+			redTeamUnits.push_back(red.get());
+			allUnits.push_back(std::move(red));
+		}
+		else {
+			auto blue = std::make_unique<Unit>(Core::Vector2<float>(0.0f, 0.0f), Core::Vector2<float>(10.0f, 10.0f), 100, team, 1, 10);
+			blueTeamUnits.push_back(blue.get());
+			allUnits.push_back(std::move(blue));
+		}
 	}
+	InitializeUnits();
 }
 
 SimulationLayer::~SimulationLayer()
@@ -21,50 +30,69 @@ SimulationLayer::~SimulationLayer()
 
 void SimulationLayer::OnUpdate(float deltaTime)
 {
-
+	// Units needs to move towards each other and attack when in range. For now, we will just update their positions based on their velocity.
+	// Find closest enemy unit for each unit and set its velocity towards that unit. If the distance is less than a certain threshold, stop moving and attack.
+	for (auto& unit : allUnits) {
+		Unit* closestEnemy = nullptr;
+		float closestDistance = std::numeric_limits<float>::max();
+		for (auto& otherUnit : allUnits) {
+			if (unit->getTeam() != otherUnit->getTeam()) {
+				float distance = (unit->getPosition() - otherUnit->getPosition()).Length();
+				if (distance < closestDistance) {
+					closestDistance = distance;
+					closestEnemy = otherUnit.get();
+				}
+			}
+		}
+		unit->setVelocity(closestEnemy ? (closestEnemy->getPosition() - unit->getPosition()).Normalized() * 50.0f : Core::Vector2<float>(10.0f, 10.0f));
+		unit->setPosition(unit->getPosition() + unit->getVelocity() * deltaTime);
+	}
 }
 
 void SimulationLayer::OnRender()
 {
+	for (const auto& unit : allUnits) {
+		sf::CircleShape shape(10.0f);
+		shape.setFillColor(unit->getTeam() == 1 ? sf::Color::Red : sf::Color::Blue);
+		shape.setPosition({ unit->getPosition().getX(), unit->	getPosition().getY() });
+		Renderer::Draw(shape);
+	}
+	
+}
+
+void SimulationLayer::InitializeUnits()
+{
 	float spacingY = 150.0f;
 	float offsetX = 100.0f;
 	int i = 0;
-	for (const auto& unit : redTeamUnits) {
-		sf::CircleShape shape(10.0f);
-		shape.setFillColor(sf::Color::Red);
-		float xPos = screenWidth * 0.2f;
-		float yPos = screenHeight * 0.2f;
-		if (i < 3) {
-			yPos += i * spacingY;
+	int j = 0;
+	for (auto& unit : allUnits) {
+		if (unit->getTeam() == 1) {
+			float xPos = screenWidth * 0.2f;
+			float yPos = screenHeight * 0.2f;
+			if (i < 3) {
+				yPos += i * spacingY;
+			}
+			else {
+				xPos += offsetX;
+				yPos += spacingY * 0.5f + (i - 3) * spacingY;
+			}
+			unit->setPosition({ xPos, yPos });
+			i++;
 		}
 		else {
-			xPos += offsetX;
-			yPos += spacingY * 0.5f + (i - 3) * spacingY;
+			float xPos = screenWidth * 0.8f;
+			float yPos = screenHeight * 0.2f;
+			if (j < 3) {
+				yPos += j * spacingY;
+			}
+			else {
+				xPos -= offsetX;
+				yPos += spacingY * 0.5f + (j - 3) * spacingY;
+			}
+			unit->setPosition({ xPos, yPos });
+			j++;
 		}
-		shape.setPosition({ xPos, yPos });
-		Renderer::Draw(shape);
-		i++;
-	}
-	i = 0;
-	for (const auto& unit : blueTeamUnits) {
-		sf::CircleShape shape(10.0f);
-		shape.setFillColor(sf::Color::Blue);
-		float xPos = screenWidth * 0.8f;
-		float yPos = screenHeight * 0.2f;
-		if (i < 3) {
-			yPos += i * spacingY;
-		}
-		else {
-			xPos -= offsetX;
-			yPos += spacingY * 0.5f + (i - 3) * spacingY;
-		}
-		shape.setPosition({ xPos, yPos });
-		Renderer::Draw(shape);
-		i++;
 	}
 }
 
-void SimulationLayer::CreateUnits()
-{
-	
-}

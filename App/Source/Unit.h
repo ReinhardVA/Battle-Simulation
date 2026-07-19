@@ -25,11 +25,23 @@ public:
 		position = newPosition;
 	}
 
+	Core::Vector2<float> getVelocity() const {
+		return velocity;
+	}
+
+	void setVelocity(const Core::Vector2<float>& newVelocity) {
+		velocity = newVelocity;
+	}
+
 	int getHealth() const {
 		return health;
 	}
 	
 	void setHealth(int newHealth) {
 		health = newHealth;
+	}
+	
+	int getTeam() const {
+		return team;
 	}
 };
