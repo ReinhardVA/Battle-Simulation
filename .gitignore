@@ -1,0 +1,15 @@
+# Derleme Klasörleri
+build/
+out/
+bin/
+bin-int/
+
+# Visual Studio ve Cache
+.vs/
+*.user
+CMakeCache.txt
+
+# IDE ve Visual Studio Ayarları
+CMakeSettings.json
+CMakePresets.json
+CMakeUserPresets.json

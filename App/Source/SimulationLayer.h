@@ -1,0 +1,20 @@
+#pragma once
+#include <vector>
+#include "Core/Layer.h"
+#include "Unit.h"
+
+
+class SimulationLayer : public Core::Layer{
+private:
+	std::vector<Unit> redTeamUnits;
+	std::vector<Unit> blueTeamUnits;
+	float screenWidth;
+	float screenHeight;
+
+public:
+	SimulationLayer();
+	virtual ~SimulationLayer();
+	void OnUpdate(float deltaTime) override;
+	void OnRender() override;
+	void CreateUnits();
+};

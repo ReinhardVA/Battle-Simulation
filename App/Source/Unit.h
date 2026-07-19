@@ -1,0 +1,35 @@
+#include <Core/Vector2.h>
+
+class Unit {
+	Core::Vector2<float> position;
+	Core::Vector2<float> velocity;
+	int health;
+	int team; // 1 for red team, 2 for blue team
+	int attackCount;
+	int attackDamage;
+		
+public:
+		
+	Unit(const Core::Vector2<float>& position,const Core::Vector2<float>& velocity, int health, int team, int attackCount, int attackDamage)
+		: position(position), velocity(velocity), health(health), team(team), attackCount(attackCount), attackDamage(attackDamage)
+	{
+	}
+	
+	// health, position will be updated; others will remain constant
+
+	Core::Vector2<float> getPosition() const {
+		return position;
+	}
+
+	void setPosition(const Core::Vector2<float>& newPosition) {
+		position = newPosition;
+	}
+
+	int getHealth() const {
+		return health;
+	}
+	
+	void setHealth(int newHealth) {
+		health = newHealth;
+	}
+};
