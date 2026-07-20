@@ -1,3 +1,4 @@
+#pragma once
 #include <Core/Vector2.h>
 
 class Unit {
@@ -15,7 +16,6 @@ public:
 	{
 	}
 	
-	// health, position will be updated; others will remain constant
 
 	Core::Vector2<float> getPosition() const {
 		return position;
@@ -43,5 +43,14 @@ public:
 	
 	int getTeam() const {
 		return team;
+	}
+
+	int getAttackDamage() const {
+		return attackDamage;
+	}
+	void death() {
+		health = 0;
+		velocity = Core::Vector2<float>(0.0f, 0.0f);
+		position = Core::Vector2<float>(-100.0f, -100.0f); // Move off-screen
 	}
 };

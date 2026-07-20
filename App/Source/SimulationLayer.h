@@ -16,6 +16,7 @@ public:
 	SimulationLayer();
 	virtual ~SimulationLayer();
 	void OnUpdate(float deltaTime) override;
+	void BruteForce(float deltaTime);
 	void OnRender() override;
 	void InitializeUnits();
 };

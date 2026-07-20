@@ -2,6 +2,9 @@
 #include <SFML/Graphics/CircleShape.hpp>
 #include <Core/Renderer/Renderer.h>
 #include <Core/Application.h>
+#include "SpatialGrid.h"
+
+#define CELL_SIZE 100.0f
 
 SimulationLayer::SimulationLayer()
 {
@@ -30,8 +33,14 @@ SimulationLayer::~SimulationLayer()
 
 void SimulationLayer::OnUpdate(float deltaTime)
 {
-	// Units needs to move towards each other and attack when in range. For now, we will just update their positions based on their velocity.
-	// Find closest enemy unit for each unit and set its velocity towards that unit. If the distance is less than a certain threshold, stop moving and attack.
+
+	BruteForce(deltaTime);
+	SpatialGrid grid(screenWidth, screenHeight, CELL_SIZE);
+
+}
+
+void SimulationLayer::BruteForce(float deltaTime)
+{
 	for (auto& unit : allUnits) {
 		Unit* closestEnemy = nullptr;
 		float closestDistance = std::numeric_limits<float>::max();
@@ -46,6 +55,12 @@ void SimulationLayer::OnUpdate(float deltaTime)
 		}
 		unit->setVelocity(closestEnemy ? (closestEnemy->getPosition() - unit->getPosition()).Normalized() * 50.0f : Core::Vector2<float>(10.0f, 10.0f));
 		unit->setPosition(unit->getPosition() + unit->getVelocity() * deltaTime);
+		if (closestDistance < 20.0f) {
+			closestEnemy->setHealth(closestEnemy->getHealth() - unit->getAttackDamage());
+			if (closestEnemy->getHealth() <= 0) {
+				closestEnemy->death();
+			}
+		}
 	}
 }
 
