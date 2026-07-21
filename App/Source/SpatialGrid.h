@@ -22,7 +22,7 @@ class SpatialGrid {
 	float cellSize;
 
 public:
-	SpatialGrid(float worldWidth, float worldHeight, float cellSize); // 12, 7, 100.0f
+	SpatialGrid(float worldWidth, float worldHeight, float cellSize);
 
 	void Insert(Unit* unit);
 	void Remove(Unit* unit);

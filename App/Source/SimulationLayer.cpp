@@ -6,13 +6,13 @@
 
 #define CELL_SIZE 100.0f
 
-SimulationLayer::SimulationLayer()
+SimulationLayer::SimulationLayer() : grid(static_cast<float>(GetScreenSize().getX()), static_cast<float>(GetScreenSize().getY()), CELL_SIZE)
 {
-	Core::Vector2<uint32_t> screenSize = Core::Application::Get().GetWindow()->GetFrameBufferSize();
+	Core::Vector2<uint32_t> screenSize = GetScreenSize();
 	screenWidth = static_cast<float>(screenSize.getX());
 	screenHeight = static_cast<float>(screenSize.getY());
 	for (int i = 0; i < 10; ++i) {
-		int team = (i < 5) ? 1 : 2; 
+		int team = (i < 5) ? 1 : 2;
 		if (team == 1) {
 			auto red = std::make_unique<Unit>(Core::Vector2<float>(0.0f, 0.0f), Core::Vector2<float>(10.0f, 10.0f), 100, team, 1, 10);
 			redTeamUnits.push_back(red.get());
@@ -25,6 +25,10 @@ SimulationLayer::SimulationLayer()
 		}
 	}
 	InitializeUnits();
+
+	for (auto& unit : allUnits) {
+		grid.Insert(unit.get());
+	}
 }
 
 SimulationLayer::~SimulationLayer()
@@ -33,10 +37,36 @@ SimulationLayer::~SimulationLayer()
 
 void SimulationLayer::OnUpdate(float deltaTime)
 {
+	for (auto& unit : allUnits) {
+		Unit* closestEnemy = nullptr;
+		float closestDistance = std::numeric_limits<float>::max();
+		auto nearbyUnits = grid.Query(unit->getPosition(), 100.0f);
+		std::cout << nearbyUnits.size() << std::endl;
+		for (auto& otherUnit : nearbyUnits) {
+			if (otherUnit == unit.get()) continue;
+			
+			if (!otherUnit->isAlive()) continue;
+			
+			if (unit->getTeam() != otherUnit->getTeam()) {
+				float distance = (unit->getPosition() - otherUnit->getPosition()).LengthSquarred();
+				if (distance < closestDistance) {
+					closestDistance = distance;
+					closestEnemy = otherUnit;
+				}
+			}
+		}
 
-	BruteForce(deltaTime);
-	SpatialGrid grid(screenWidth, screenHeight, CELL_SIZE);
-
+		unit->setVelocity(closestEnemy ? (closestEnemy->getPosition() - unit->getPosition()).Normalized() * 50.0f : Core::Vector2<float>(10.0f, 10.0f));
+		unit->setPosition(unit->getPosition() + unit->getVelocity() * deltaTime);
+		if (closestDistance < 400.0f && closestEnemy) {
+			closestEnemy->setHealth(closestEnemy->getHealth() - unit->getAttackDamage());
+			if (closestEnemy->getHealth() <= 0) {
+				closestEnemy->death();
+				grid.Remove(closestEnemy);
+			}
+		}
+		grid.Update(unit.get());
+	}
 }
 
 void SimulationLayer::BruteForce(float deltaTime)

@@ -1,4 +1,5 @@
 #include "SpatialGrid.h"
+#include <vector>
 
 SpatialGrid::SpatialGrid(float worldWidth, float worldHeight, float cellSize) : cellSize(cellSize)
 {
@@ -16,27 +17,54 @@ SpatialGrid::SpatialGrid(float worldWidth, float worldHeight, float cellSize) : 
 
 void SpatialGrid::Insert(Unit* unit)
 {
-	float cellX = unit->getPosition().getX() / cellSize; // 2
-	float cellY = unit->getPosition().getY() / cellSize; // 3
-
-	cells[static_cast<int>(cellY)][static_cast<int>(cellX)].addUnit(unit);
+	unit->cellX = static_cast<int>(unit->getPosition().getX() / cellSize);
+	unit->cellY = static_cast<int>(unit->getPosition().getY() / cellSize);
+	cells[unit->cellY][unit->cellX].addUnit(unit);
 }
 
 void SpatialGrid::Remove(Unit* unit)
 {
-	int cellX = static_cast<int>(unit->getPosition().getX() / cellSize);
-	int cellY = static_cast<int>(unit->getPosition().getY() / cellSize);
 
-	cells[cellY][cellX].units.erase(std::remove(cells[cellY][cellX].units.begin(), cells[cellY][cellX].units.end(), unit), 
-									cells[cellY][cellX].units.end());
+	cells[unit->cellY][unit->cellX].units.erase(std::remove(cells[unit->cellY][unit->cellX].units.begin(), cells[unit->cellY][unit->cellX].units.end(), unit),
+		cells[unit->cellY][unit->cellX].units.end());
 }
 
 void SpatialGrid::Update(Unit* unit)
 {
+	int newCellX = static_cast<int>(unit->getPosition().getX() / cellSize);
+	int newCellY = static_cast<int>(unit->getPosition().getY() / cellSize);
 
+	if (unit->cellX != newCellX || unit->cellY != newCellY) {
+		Remove(unit);
+		unit->cellX = newCellX;
+		unit->cellY = newCellY;
+		Insert(unit);
+	}
+	
 }
 
 std::vector<Unit*> SpatialGrid::Query(const Core::Vector2<float>& position, float radius)
 {
-	return std::vector<Unit*>();
+	int cellX = static_cast<int>(position.getX() / cellSize);
+	int cellY = static_cast<int>(position.getY() / cellSize);
+	int radiusInCells = static_cast<int>(std::ceil(radius / cellSize));
+	std::vector<Unit*> units;
+	for (int y = -1; y <= 1; y++) {
+		for (int x = -1; x <= 1; x++) {
+			int queryCellX = cellX + x;
+			int queryCellY = cellY + y;
+			if (queryCellX < 0 || queryCellX >= columns || queryCellY < 0 || queryCellY >= rows) {
+				continue;
+			}
+			Cell& cell = cells[queryCellY][queryCellX];
+
+			for (Unit* unit : cell.units) {
+				float distance = (unit->getPosition() - position).Length();
+				if (distance <= radius) {
+					units.push_back(unit);
+				}
+			}
+		}
+	}
+	return units;
 }
