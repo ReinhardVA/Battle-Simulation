@@ -40,9 +40,9 @@ void SimulationLayer::OnUpdate(float deltaTime)
 	for (auto& unit : allUnits) {
 		Unit* closestEnemy = nullptr;
 		float closestDistance = std::numeric_limits<float>::max();
-		auto nearbyUnits = grid.Query(unit->getPosition(), 100.0f);
-		std::cout << nearbyUnits.size() << std::endl;
+		auto nearbyUnits = grid.Query(unit->getPosition(), 1000.0f);
 		for (auto& otherUnit : nearbyUnits) {
+
 			if (otherUnit == unit.get()) continue;
 			
 			if (!otherUnit->isAlive()) continue;
@@ -55,7 +55,6 @@ void SimulationLayer::OnUpdate(float deltaTime)
 				}
 			}
 		}
-
 		unit->setVelocity(closestEnemy ? (closestEnemy->getPosition() - unit->getPosition()).Normalized() * 50.0f : Core::Vector2<float>(10.0f, 10.0f));
 		unit->setPosition(unit->getPosition() + unit->getVelocity() * deltaTime);
 		if (closestDistance < 400.0f && closestEnemy) {

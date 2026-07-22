@@ -17,7 +17,7 @@ struct Cell {
 };
 class SpatialGrid {
 
-	std::vector<std::vector<Cell>> cells;
+	std::vector<std::vector<Cell>> cells; // 8
 	int columns, rows;
 	float cellSize;
 
