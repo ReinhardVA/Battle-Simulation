@@ -56,6 +56,6 @@ public:
 	void death() {
 		health = 0;
 		velocity = Core::Vector2<float>(0.0f, 0.0f);
-		//position = Core::Vector2<float>(-100.0f, -100.0f); // Move off-screen
+		alive = false;
 	}
 };

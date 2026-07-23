@@ -40,7 +40,7 @@ void SimulationLayer::OnUpdate(float deltaTime)
 	for (auto& unit : allUnits) {
 		Unit* closestEnemy = nullptr;
 		float closestDistance = std::numeric_limits<float>::max();
-		auto nearbyUnits = grid.Query(unit->getPosition(), 1000.0f);
+		auto nearbyUnits = grid.Query(unit->getPosition(), 200.0f);
 		for (auto& otherUnit : nearbyUnits) {
 
 			if (otherUnit == unit.get()) continue;
@@ -60,12 +60,20 @@ void SimulationLayer::OnUpdate(float deltaTime)
 		if (closestDistance < 400.0f && closestEnemy) {
 			closestEnemy->setHealth(closestEnemy->getHealth() - unit->getAttackDamage());
 			if (closestEnemy->getHealth() <= 0) {
-				closestEnemy->death();
 				grid.Remove(closestEnemy);
+				closestEnemy->death();
 			}
 		}
 		grid.Update(unit.get());
 	}
+	allUnits.erase(
+		std::remove_if(
+			allUnits.begin(),
+			allUnits.end(),
+			[](const std::unique_ptr<Unit>& unit) {
+				return !unit->isAlive();
+			}), allUnits.end()
+	);
 }
 
 void SimulationLayer::BruteForce(float deltaTime)
@@ -112,7 +120,7 @@ void SimulationLayer::InitializeUnits()
 	int j = 0;
 	for (auto& unit : allUnits) {
 		if (unit->getTeam() == 1) {
-			float xPos = screenWidth * 0.2f;
+			float xPos = screenWidth * 0.45f;
 			float yPos = screenHeight * 0.2f;
 			if (i < 3) {
 				yPos += i * spacingY;
@@ -125,7 +133,7 @@ void SimulationLayer::InitializeUnits()
 			i++;
 		}
 		else {
-			float xPos = screenWidth * 0.8f;
+			float xPos = screenWidth * 0.55f;
 			float yPos = screenHeight * 0.2f;
 			if (j < 3) {
 				yPos += j * spacingY;
