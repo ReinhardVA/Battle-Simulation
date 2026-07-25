@@ -3,6 +3,7 @@
 #include <Core/Renderer/Renderer.h>
 #include <Core/Application.h>
 #include "SpatialGrid.h"
+#include "ScopeTimer.h"
 
 #define CELL_SIZE 100.0f
 
@@ -37,6 +38,20 @@ SimulationLayer::~SimulationLayer()
 
 void SimulationLayer::OnUpdate(float deltaTime)
 {
+	SpatialPartitioning(deltaTime);
+	allUnits.erase(
+		std::remove_if(
+			allUnits.begin(),
+			allUnits.end(),
+			[](const std::unique_ptr<Unit>& unit) {
+				return !unit->isAlive();
+			}), allUnits.end()
+	);
+}
+
+void SimulationLayer::SpatialPartitioning(float deltaTime)
+{
+	ScopeTimer timer("Spatial Partitioning");
 	for (auto& unit : allUnits) {
 		Unit* closestEnemy = nullptr;
 		float closestDistance = std::numeric_limits<float>::max();
@@ -44,9 +59,9 @@ void SimulationLayer::OnUpdate(float deltaTime)
 		for (auto& otherUnit : nearbyUnits) {
 
 			if (otherUnit == unit.get()) continue;
-			
+
 			if (!otherUnit->isAlive()) continue;
-			
+
 			if (unit->getTeam() != otherUnit->getTeam()) {
 				float distance = (unit->getPosition() - otherUnit->getPosition()).LengthSquarred();
 				if (distance < closestDistance) {
@@ -66,14 +81,6 @@ void SimulationLayer::OnUpdate(float deltaTime)
 		}
 		grid.Update(unit.get());
 	}
-	allUnits.erase(
-		std::remove_if(
-			allUnits.begin(),
-			allUnits.end(),
-			[](const std::unique_ptr<Unit>& unit) {
-				return !unit->isAlive();
-			}), allUnits.end()
-	);
 }
 
 void SimulationLayer::BruteForce(float deltaTime)

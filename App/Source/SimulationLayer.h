@@ -19,6 +19,7 @@ public:
 	SimulationLayer();
 	virtual ~SimulationLayer();
 	void OnUpdate(float deltaTime) override;
+	void SpatialPartitioning(float deltaTime);
 	void BruteForce(float deltaTime);
 	void OnRender() override;
 	void InitializeUnits();

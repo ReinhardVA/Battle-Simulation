@@ -6,7 +6,7 @@ file(GLOB_RECURSE APP_SOURCES CONFIGURE_DEPENDS "Source/*.cpp" "Source/*.h")
 add_executable(App
     Main.cpp
     ${APP_SOURCES}
- "Source/SimulationLayer.cpp" "Source/SimulationLayer.h" "Source/Unit.cpp" "Source/Unit.h"  "Source/SpatialGrid.h" "Source/SpatialGrid.cpp")
+ "Source/SimulationLayer.cpp" "Source/SimulationLayer.h" "Source/Unit.cpp" "Source/Unit.h"  "Source/SpatialGrid.h" "Source/SpatialGrid.cpp" "Source/ScopeTimer.h" "Source/ScopeTimer.cpp")
 
 target_link_libraries(App PRIVATE Core)
 # --- SFML DLL'lerini exe'nin yanına kopyala ---
