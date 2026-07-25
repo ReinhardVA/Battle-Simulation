@@ -6,25 +6,15 @@
 #include "ScopeTimer.h"
 
 #define CELL_SIZE 100.0f
+#define MARGIN 150
+#define GAP_BETWEEN_UNITS 25
+#define GAP_BETWEEN_ARMIES 50
 
 SimulationLayer::SimulationLayer() : grid(static_cast<float>(GetScreenSize().getX()), static_cast<float>(GetScreenSize().getY()), CELL_SIZE)
 {
 	Core::Vector2<uint32_t> screenSize = GetScreenSize();
 	screenWidth = static_cast<float>(screenSize.getX());
 	screenHeight = static_cast<float>(screenSize.getY());
-	for (int i = 0; i < 10; ++i) {
-		int team = (i < 5) ? 1 : 2;
-		if (team == 1) {
-			auto red = std::make_unique<Unit>(Core::Vector2<float>(0.0f, 0.0f), Core::Vector2<float>(10.0f, 10.0f), 100, team, 1, 10);
-			redTeamUnits.push_back(red.get());
-			allUnits.push_back(std::move(red));
-		}
-		else {
-			auto blue = std::make_unique<Unit>(Core::Vector2<float>(0.0f, 0.0f), Core::Vector2<float>(10.0f, 10.0f), 100, team, 1, 10);
-			blueTeamUnits.push_back(blue.get());
-			allUnits.push_back(std::move(blue));
-		}
-	}
 	InitializeUnits();
 
 	for (auto& unit : allUnits) {
@@ -38,7 +28,8 @@ SimulationLayer::~SimulationLayer()
 
 void SimulationLayer::OnUpdate(float deltaTime)
 {
-	SpatialPartitioning(deltaTime);
+	BruteForce(deltaTime);
+	//SpatialPartitioning(deltaTime);
 	allUnits.erase(
 		std::remove_if(
 			allUnits.begin(),
@@ -55,7 +46,7 @@ void SimulationLayer::SpatialPartitioning(float deltaTime)
 	for (auto& unit : allUnits) {
 		Unit* closestEnemy = nullptr;
 		float closestDistance = std::numeric_limits<float>::max();
-		auto nearbyUnits = grid.Query(unit->getPosition(), 200.0f);
+		grid.Query(unit->getPosition(), 100.0f, nearbyUnits);
 		for (auto& otherUnit : nearbyUnits) {
 
 			if (otherUnit == unit.get()) continue;
@@ -70,21 +61,36 @@ void SimulationLayer::SpatialPartitioning(float deltaTime)
 				}
 			}
 		}
-		unit->setVelocity(closestEnemy ? (closestEnemy->getPosition() - unit->getPosition()).Normalized() * 50.0f : Core::Vector2<float>(10.0f, 10.0f));
+		
+		if (closestEnemy)
+		{
+			unit->setVelocity(
+				(closestEnemy->getPosition() - unit->getPosition()).Normalized() * 50.0f);
+		}
+		else
+		{
+			if (unit->getTeam() == 1)
+				unit->setVelocity({ 50.0f, 0.0f });   // sağa ilerle
+			else
+				unit->setVelocity({ -50.0f, 0.0f });  // sola ilerle
+		}
+
 		unit->setPosition(unit->getPosition() + unit->getVelocity() * deltaTime);
-		if (closestDistance < 400.0f && closestEnemy) {
+		if (closestDistance < 20.0f) {
 			closestEnemy->setHealth(closestEnemy->getHealth() - unit->getAttackDamage());
 			if (closestEnemy->getHealth() <= 0) {
-				grid.Remove(closestEnemy);
 				closestEnemy->death();
+				grid.Remove(closestEnemy);
 			}
 		}
+
 		grid.Update(unit.get());
 	}
 }
 
 void SimulationLayer::BruteForce(float deltaTime)
 {
+	ScopeTimer timer("Brute Force");
 	for (auto& unit : allUnits) {
 		Unit* closestEnemy = nullptr;
 		float closestDistance = std::numeric_limits<float>::max();
@@ -97,9 +103,9 @@ void SimulationLayer::BruteForce(float deltaTime)
 				}
 			}
 		}
-		unit->setVelocity(closestEnemy ? (closestEnemy->getPosition() - unit->getPosition()).Normalized() * 50.0f : Core::Vector2<float>(10.0f, 10.0f));
+		unit->setVelocity(closestEnemy ? (closestEnemy->getPosition() - unit->getPosition()).Normalized() * 50.0f : Core::Vector2<float>(0.0f, 0.0f));
 		unit->setPosition(unit->getPosition() + unit->getVelocity() * deltaTime);
-		if (closestDistance < 20.0f) {
+		if (closestDistance < 20.0f && closestEnemy) {
 			closestEnemy->setHealth(closestEnemy->getHealth() - unit->getAttackDamage());
 			if (closestEnemy->getHealth() <= 0) {
 				closestEnemy->death();
@@ -121,37 +127,48 @@ void SimulationLayer::OnRender()
 
 void SimulationLayer::InitializeUnits()
 {
-	float spacingY = 150.0f;
-	float offsetX = 100.0f;
-	int i = 0;
-	int j = 0;
-	for (auto& unit : allUnits) {
-		if (unit->getTeam() == 1) {
-			float xPos = screenWidth * 0.45f;
-			float yPos = screenHeight * 0.2f;
-			if (i < 3) {
-				yPos += i * spacingY;
-			}
-			else {
-				xPos += offsetX;
-				yPos += spacingY * 0.5f + (i - 3) * spacingY;
-			}
-			unit->setPosition({ xPos, yPos });
-			i++;
+	for (int i = 0; i < 500; ++i) {
+		int team = (i < 250) ? 1 : 2;
+		if (team == 1) {
+			auto red = std::make_unique<Unit>(Core::Vector2<float>(0.0f, 0.0f), Core::Vector2<float>(0.0f, 0.0f), 100, team, 1, 10);
+			redTeamUnits.push_back(red.get());
+			allUnits.push_back(std::move(red));
 		}
 		else {
-			float xPos = screenWidth * 0.55f;
-			float yPos = screenHeight * 0.2f;
-			if (j < 3) {
-				yPos += j * spacingY;
-			}
-			else {
-				xPos -= offsetX;
-				yPos += spacingY * 0.5f + (j - 3) * spacingY;
-			}
-			unit->setPosition({ xPos, yPos });
-			j++;
+			auto blue = std::make_unique<Unit>(Core::Vector2<float>(0.0f, 0.0f), Core::Vector2<float>(0.0f, 0.0f), 100, team, 1, 10);
+			blueTeamUnits.push_back(blue.get());
+			allUnits.push_back(std::move(blue));
 		}
 	}
+	SpawnFormation(redTeamUnits, MARGIN, MARGIN, static_cast<int>(screenWidth) / 2 - 2 * MARGIN, screenHeight, true);
+	// 200, 200, 440, 620
+	SpawnFormation(blueTeamUnits,static_cast<int>(screenWidth) / 2 + 2 * MARGIN, MARGIN, static_cast<int>(screenWidth) / 2 - 2 * MARGIN, screenHeight, false);
+	// 1040, 200, 440, 620
 }
+
+void SimulationLayer::SpawnFormation(std::vector<Unit*>& teamUnits, int startX, int startY, int formationWidth, float formationHeight, bool leftAligned)
+{
+	int unitCount = teamUnits.size(); // 250
+	int rows = formationWidth / GAP_BETWEEN_UNITS; // 20
+	rows = std::max(rows, 1);// 20
+	int columns = std::ceil(unitCount / static_cast<float>(rows)); // 13
+
+	float firstColumnX;
+	if (leftAligned) {
+		firstColumnX = MARGIN; // 150
+	}
+	else {
+		float formationPixelWidth = (columns - 1) * GAP_BETWEEN_UNITS; // 300
+		firstColumnX = (screenWidth - MARGIN) - formationPixelWidth; // 770
+	} 
+
+	for (int i = 0; i < unitCount; ++i) {
+		int columnIndex = i / rows;
+		int rowIndex = i % rows;
+		float xPos = firstColumnX + columnIndex * GAP_BETWEEN_UNITS;
+		float yPos = startY + rowIndex * GAP_BETWEEN_UNITS;
+		teamUnits[i]->setPosition({ xPos, yPos });
+	}
+}
+
 

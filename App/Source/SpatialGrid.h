@@ -28,5 +28,5 @@ public:
 	void Remove(Unit* unit);
 	void Update(Unit* unit);
 
-	std::vector<Unit*> Query(const Core::Vector2<float>& position, float radius);
+	void Query(const Core::Vector2<float>& position, float radius, std::vector<Unit*>& results);
 };

@@ -17,9 +17,13 @@ SpatialGrid::SpatialGrid(float worldWidth, float worldHeight, float cellSize) : 
 
 void SpatialGrid::Insert(Unit* unit)
 {
-	unit->cellX = std::ceil(unit->getPosition().getX() / cellSize);
-	unit->cellY = std::ceil(unit->getPosition().getY() / cellSize);
-	cells[unit->cellY][unit->cellX].addUnit(unit);
+	int cellX = static_cast<int>(unit->getPosition().getX() / cellSize);
+	int cellY = static_cast<int>(unit->getPosition().getY() / cellSize);
+
+	unit->cellX = cellX;
+	unit->cellY = cellY;
+
+	cells[cellY][cellX].addUnit(unit);
 }
 
 void SpatialGrid::Remove(Unit* unit)
@@ -31,8 +35,8 @@ void SpatialGrid::Remove(Unit* unit)
 
 void SpatialGrid::Update(Unit* unit)
 {
-	int newCellX = std::ceil(unit->getPosition().getX() / cellSize);
-	int newCellY = std::ceil(unit->getPosition().getY() / cellSize);
+	int newCellX = static_cast<int>(unit->getPosition().getX() / cellSize);
+	int newCellY = static_cast<int>(unit->getPosition().getY() / cellSize);
 
 	if (unit->cellX != newCellX || unit->cellY != newCellY) {
 		Remove(unit);
@@ -43,12 +47,12 @@ void SpatialGrid::Update(Unit* unit)
 	
 }
 
-std::vector<Unit*> SpatialGrid::Query(const Core::Vector2<float>& position, float radius)
+void SpatialGrid::Query(const Core::Vector2<float>& position, float radius, std::vector<Unit*>& results)
 {
+	results.clear();
 	int cellX = static_cast<int>(position.getX() / cellSize);
 	int cellY = static_cast<int>(position.getY() / cellSize);
-	int cellRadius = static_cast<int>(std::ceil(radius / cellSize));
-	std::vector<Unit*> units;
+	int cellRadius = static_cast<int>(radius / cellSize);
 	for (int y = -cellRadius; y <= cellRadius; ++y) {
 		for (int x = -cellRadius; x <= cellRadius; ++x) {
 			int queryCellX = cellX + x;
@@ -58,12 +62,10 @@ std::vector<Unit*> SpatialGrid::Query(const Core::Vector2<float>& position, floa
 			}
 			Cell& cell = cells[queryCellY][queryCellX];
 			for (Unit* unit : cell.units) {
-				float distance = (unit->getPosition() - position).Length();
-				if (distance <= radius) { // distance <= 100
-					units.push_back(unit);
-				}
+				results.push_back(unit);
 			}
 		}
 	}
-	return units;
 }
+	
+

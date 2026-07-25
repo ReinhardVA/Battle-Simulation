@@ -12,6 +12,7 @@ private:
 	std::vector<std::unique_ptr<Unit>> allUnits;
 	std::vector<Unit*> redTeamUnits;
 	std::vector<Unit*> blueTeamUnits;
+	std::vector<Unit*> nearbyUnits;
 	float screenWidth;
 	float screenHeight;
 
@@ -23,6 +24,7 @@ public:
 	void BruteForce(float deltaTime);
 	void OnRender() override;
 	void InitializeUnits();
+	void SpawnFormation(std::vector<Unit*>& teamUnits, int startX, int startY, int formationWidth, float formationHeight, bool leftAligned);
 	static Core::Vector2<uint32_t> GetScreenSize() {
 		return Core::Application::Get().GetWindow()->GetFrameBufferSize();
 	}
