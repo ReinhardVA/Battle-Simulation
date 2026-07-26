@@ -38,3 +38,9 @@ The `App` directory contains the specific game loop and logic implementations:
 The project maintains two pathfinding and collision methodologies for study/reference:
 - **`SimulationLayer::OnUpdate()`**: Takes advantage of the `SpatialGrid` by querying nearby units within a specific radius based on cell positioning.
 - **`SimulationLayer::BruteForce()`**: A fallback O(n^2) method that iterates distance checks across all loaded units in the layer.
+
+## Comparison
+![ScalingGraph](scaling.png)
+
+![Benchmark](benchmark.png)
+
