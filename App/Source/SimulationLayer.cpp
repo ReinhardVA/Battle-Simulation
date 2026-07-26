@@ -6,7 +6,7 @@
 #include "ScopeTimer.h"
 
 #define CELL_SIZE 100.0f
-#define MARGIN 150
+#define MARGIN 100
 #define GAP_BETWEEN_UNITS 25
 #define GAP_BETWEEN_ARMIES 50
 
@@ -28,8 +28,8 @@ SimulationLayer::~SimulationLayer()
 
 void SimulationLayer::OnUpdate(float deltaTime)
 {
-	BruteForce(deltaTime);
-	//SpatialPartitioning(deltaTime);
+	//BruteForce(deltaTime);
+	SpatialPartitioning(deltaTime);
 	allUnits.erase(
 		std::remove_if(
 			allUnits.begin(),
@@ -127,8 +127,8 @@ void SimulationLayer::OnRender()
 
 void SimulationLayer::InitializeUnits()
 {
-	for (int i = 0; i < 500; ++i) {
-		int team = (i < 250) ? 1 : 2;
+	for (int i = 0; i < 1000; ++i) {
+		int team = (i < 500) ? 1 : 2;
 		if (team == 1) {
 			auto red = std::make_unique<Unit>(Core::Vector2<float>(0.0f, 0.0f), Core::Vector2<float>(0.0f, 0.0f), 100, team, 1, 10);
 			redTeamUnits.push_back(red.get());
